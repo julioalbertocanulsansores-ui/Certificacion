@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Login con Google Sheets</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 320px;
+      transition: all 0.3s ease;
+    }
+
+    .login:hover {
+      transform: translateY(-3px);
+    }
+
+    h2 {
+      color: #1e3a8a;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      margin-top: 10px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    #mensaje {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #2563eb;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      margin-left: 8px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="login">
+    <h2>Acceso al sistema</h2>
+    <input type="text" id="usuario" placeholder="Usuario"><br>
+    <input type="password" id="contrasena" placeholder="Contraseña"><br>
+    <button onclick="login()">Ingresar</button>
+    <p id="mensaje"></p>
+  </div>
+
+  <script>
+    // 🔗 URL del Apps Script (API de validación)
+    const scriptURL = "https://script.google.com/macros/s/AKfycbzbeONPFh4nCMbpnjQgCwynXlYCpS1TR3P4fXIgktxwK6jyNXq1rc4SxE9GoNVyK-aB/exec";
+
+    // 🔗 URL del documento de Google a donde redirigirás si el login es exitoso
+   // const documentoURL = "https://docs.google.com/document/d/1EmXyz4wFqupaK5pI_kl5peX5BZK6xKFSlNq-QldtNh4/edit?usp=sharing/edit"; 
+   function abrirPagina() {
+                           // Cambia la página actual
+    window.location.href = "menu.html";
+
+  // O abrir en una nueva pestaña
+  // window.open("pagina2.html", "_blank");
+    }
+    async function login() {
+      const usuario = document.getElementById("usuario").value.trim();
+      const contrasena = document.getElementById("contrasena").value.trim();
+      const mensaje = document.getElementById("mensaje");
+
+      if (!usuario || !contrasena) {
+        mensaje.textContent = "Completa ambos campos.";
+        mensaje.style.color = "red";
+        return;
+      }
+
+      mensaje.innerHTML = "Validando... <span class='spinner'></span>";
+
+      try {
+        const response = await fetch(scriptURL, {
+          method: "POST",
+          body: new URLSearchParams({ usuario, contrasena })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          mensaje.style.color = "green";
+          mensaje.textContent = "✅ Acceso permitido. Redirigiendo...";
+          abrirPagina()
+          setTimeout(() => {
+            window.location.href = documentoURL; // Redirige al documento de Google
+          }, 1500);
+        } else {
+          mensaje.style.color = "red";
+          mensaje.textContent = "❌ Usuario o contraseña incorrectos.";
+        }
+      } catch (error) {
+        mensaje.style.color = "red";
+        mensaje.textContent = "⚠️ Error de conexión.";
+      }
+    }
+
+
+  </script>
+</body>
+</html>
